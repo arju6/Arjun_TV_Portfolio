@@ -1,10 +1,12 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useId } from 'react'
 import {
   ArrowDownToLine, ArrowRight, Github, Linkedin, Mail, MapPin, Phone,
   Code2, BriefcaseBusiness, GraduationCap, UserRound, ExternalLink, Send,
   Database, Monitor, Layers, Brain, Wrench, Sparkles, Award, X, Eye,
-  Check, Copy, RotateCcw
+  Check, RotateCcw
 } from 'lucide-react'
+import CursorTrail from './components/CursorTrail'
+import RobotMascot from './components/RobotMascot'
 import Navbar from './components/Navbar'
 import SectionTitle from './components/SectionTitle'
 import { profile, skills, education, experience, projects, certificates } from './data/portfolio'
@@ -12,6 +14,20 @@ import api from './services/api'
 import resumePdf from './assets/resume.pdf'
 import profilePic from './assets/profile.jpg'
 import { downloadFile } from './utils/download'
+
+function PhoneDetails({ label, children }) {
+  const [expanded, setExpanded] = useState(false)
+  const id = useId()
+  return (
+    <>
+      <button type="button" className="phone-toggle" aria-expanded={expanded} aria-controls={id}
+        onClick={() => setExpanded(!expanded)}>
+        {label}<span aria-hidden="true">{expanded ? '−' : '+'}</span>
+      </button>
+      <div id={id} className="phone-details" data-expanded={expanded}>{children}</div>
+    </>
+  )
+}
 
 function Hero({ onOpenResumeModal }) {
   const [downloading, setDownloading] = useState(false)
@@ -36,7 +52,8 @@ function Hero({ onOpenResumeModal }) {
       <div className="hero-copy">
         <span className="eyebrow-pill">WELCOME TO MY PORTFOLIO</span>
         <h1>Hi, I’m<br /><span>Arjun T V</span></h1>
-        <p className="hero-subtitle">A passionate <strong>Computer Science Graduate</strong> exploring boundaries of minimal design and robust engineering.</p>
+        <p className="phone-role">{profile.role} · {profile.location}</p>
+        <p className="hero-subtitle">I’m a <strong>MERN stack developer</strong> and computer science graduate based in Kerala, India. I build web applications with React, Node.js, Express, and MongoDB.</p>
         <div className="hero-actions">
           <a className="button button-light" href="#projects">View Projects <ArrowRight size={19} /></a>
           <a
@@ -80,40 +97,44 @@ function About({ onOpenResumeModal }) {
       <div className="about-layout">
         <div className="about-copy">
           <p>{profile.summary} I enjoy learning new tools, solving practical problems and turning ideas into useful digital experiences.</p>
-          <div className="about-facts">
-            <div><UserRound /><span>Name</span><strong>{profile.name}</strong></div>
-            <div><MapPin /><span>Location</span><strong>{profile.location}</strong></div>
-            <div><Mail /><span>Email</span><strong>{profile.email}</strong></div>
-            <div><Linkedin /><span>LinkedIn</span><a href={profile.linkedin} target="_blank" rel="noreferrer">{profile.linkedin.replace(/^https?:\/\/(www\.)?linkedin\.com\/in\/?/, '').replace(/\/$/, '') || 'LinkedIn'}</a></div>
-            <div><Github /><span>GitHub</span><a href={profile.github} target="_blank" rel="noreferrer">{profile.github.replace(/^https?:\/\/(www\.)?github\.com\/?/, '').replace(/\/$/, '') || 'GitHub'}</a></div>
-          </div>
-          <div className="about-actions" style={{ marginTop: '22px', display: 'flex', gap: '14px', flexWrap: 'wrap' }}>
-            <button
-              type="button"
-              className="button button-outline"
-              style={{ minHeight: '44px', padding: '0 20px', fontSize: '13px' }}
-              onClick={() => downloadFile(resumePdf, 'Arjun_TV_Resume.pdf', `${import.meta.env.BASE_URL}resume.pdf`)}
-            >
-              <ArrowDownToLine size={16} /> Download Resume
-            </button>
-            <button
-              type="button"
-              className="button button-outline"
-              style={{ minHeight: '44px', padding: '0 18px', fontSize: '13px' }}
-              onClick={onOpenResumeModal}
-            >
-              <Eye size={16} /> Preview Resume
-            </button>
-          </div>
+          <PhoneDetails label="Profile and résumé">
+            <div className="about-facts">
+              <div><UserRound /><span>Name</span><strong>{profile.name}</strong></div>
+              <div><MapPin /><span>Location</span><strong>{profile.location}</strong></div>
+              <div><Mail /><span>Email</span><strong>{profile.email}</strong></div>
+              <div><Linkedin /><span>LinkedIn</span><a href={profile.linkedin} target="_blank" rel="noreferrer">{profile.linkedin.replace(/^https?:\/\/(www\.)?linkedin\.com\/in\/?/, '').replace(/\/$/, '') || 'LinkedIn'}</a></div>
+              <div><Github /><span>GitHub</span><a href={profile.github} target="_blank" rel="noreferrer">{profile.github.replace(/^https?:\/\/(www\.)?github\.com\/?/, '').replace(/\/$/, '') || 'GitHub'}</a></div>
+            </div>
+            <div className="about-actions" style={{ marginTop: '22px', display: 'flex', gap: '14px', flexWrap: 'wrap' }}>
+              <button
+                type="button"
+                className="button button-outline"
+                style={{ minHeight: '44px', padding: '0 20px', fontSize: '13px' }}
+                onClick={() => downloadFile(resumePdf, 'Arjun_TV_Resume.pdf', `${import.meta.env.BASE_URL}resume.pdf`)}
+              >
+                <ArrowDownToLine size={16} /> Download Resume
+              </button>
+              <button
+                type="button"
+                className="button button-outline"
+                style={{ minHeight: '44px', padding: '0 18px', fontSize: '13px' }}
+                onClick={onOpenResumeModal}
+              >
+                <Eye size={16} /> Preview Resume
+              </button>
+            </div>
+          </PhoneDetails>
         </div>
         <div className="skills-area">
-          <h3>My Skills</h3>
-          <div className="skills-grid">
-            {skills.map((skill, i) => {
-              const Icon = icons[i] || Sparkles
-              return <article className="skill-card" key={skill.title}><Icon /><h4>{skill.title}</h4><p>{skill.items}</p></article>
-            })}
-          </div>
+          <PhoneDetails label="Technical skills">
+            <h3>My Skills</h3>
+            <div className="skills-grid">
+              {skills.map((skill, i) => {
+                const Icon = icons[i] || Sparkles
+                return <article className="skill-card" key={skill.title}><Icon /><h4>{skill.title}</h4><p>{skill.items}</p></article>
+              })}
+            </div>
+          </PhoneDetails>
         </div>
       </div>
     </section>
@@ -126,22 +147,26 @@ function Qualifications() {
       <SectionTitle eyebrow="MY JOURNEY">Qualifications</SectionTitle>
       <div className="qualification-columns">
         <div>
-          <h3 className="subsection-title"><GraduationCap /> Education</h3>
-          <div className="timeline">
-            {education.map(item => <article className="timeline-item" key={item.title}>
-              <div className="timeline-top"><h4>{item.title}</h4><span>{item.period}</span></div>
-              <p>{item.place}</p><small>{item.detail}</small>
-            </article>)}
-          </div>
+          <PhoneDetails label="Education">
+            <h3 className="subsection-title"><GraduationCap /> Education</h3>
+            <div className="timeline">
+              {education.map(item => <article className="timeline-item" key={item.title}>
+                <div className="timeline-top"><h4>{item.title}</h4><span>{item.period}</span></div>
+                <p>{item.place}</p><small>{item.detail}</small>
+              </article>)}
+            </div>
+          </PhoneDetails>
         </div>
         <div>
-          <h3 className="subsection-title"><BriefcaseBusiness /> Experience</h3>
-          <div className="timeline">
-            {experience.map(item => <article className="timeline-item" key={item.title}>
-              <div className="timeline-top"><h4>{item.title}</h4><span>{item.period}</span></div>
-              <p>{item.place}</p><small>{item.detail}</small>
-            </article>)}
-          </div>
+          <PhoneDetails label="Experience">
+            <h3 className="subsection-title"><BriefcaseBusiness /> Experience</h3>
+            <div className="timeline">
+              {experience.map(item => <article className="timeline-item" key={item.title}>
+                <div className="timeline-top"><h4>{item.title}</h4><span>{item.period}</span></div>
+                <p>{item.place}</p><small>{item.detail}</small>
+              </article>)}
+            </div>
+          </PhoneDetails>
         </div>
       </div>
     </section>
@@ -160,8 +185,10 @@ function Projects() {
             <Icon className="project-icon" />
             <h3>{project.title}</h3>
             <span className="project-subtitle">{project.subtitle}</span>
-            <p>{project.description}</p>
-            <div className="tag-list">{project.tags.map(tag => <span key={tag}>#{tag.replaceAll(' ', '')}</span>)}</div>
+            <PhoneDetails label="Project details">
+              <p>{project.description}</p>
+              <div className="tag-list">{project.tags.map(tag => <span key={tag}>#{tag.replaceAll(' ', '')}</span>)}</div>
+            </PhoneDetails>
           </article>
         })}
       </div>
@@ -201,44 +228,49 @@ function Certificates() {
         <SectionTitle eyebrow="LEARNING & MILESTONES">Certificates</SectionTitle>
         <span className="muted-note">{certificates.length} credentials</span>
       </div>
-      <div className="cert-grid">
-        {certificates.map((cert) => (
-          <article
-            className="cert-card"
-            key={cert.title}
-            onClick={() => setSelectedCert(cert)}
-            tabIndex={0}
-            role="button"
-            aria-label={`View certificate for ${cert.title}`}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault()
-                setSelectedCert(cert)
-              }
-            }}
-          >
-            <div className="cert-preview">
-              <div className="cert-mark"><Sparkles /></div>
-              <span>CERTIFICATE</span>
-              <small>ARJUN T V</small>
-            </div>
-            <div className="cert-info">
-              <h3>{cert.title}</h3>
-              <p>{cert.issuer}</p>
-              <small>{cert.date}</small>
-              <div className="cert-card-action">
+      <PhoneDetails label="Browse certificates">
+        <div className="cert-grid">
+          {certificates.map((cert) => (
+            <article
+              className="cert-card"
+              key={cert.title}
+              onClick={() => setSelectedCert(cert)}
+              tabIndex={0}
+              role="button"
+              aria-label={`View certificate for ${cert.title}`}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault()
+                  setSelectedCert(cert)
+                }
+              }}
+            >
+              <div className="cert-preview">
                 {cert.file ? (
-                  <span className="cert-link-text">
-                    View certificate <ExternalLink size={14} />
-                  </span>
+                  <img src={getCertUrl(cert.file.replace(/\.pdf$/, '.jpg'))} alt="" loading="lazy" decoding="async" />
                 ) : (
-                  <span className="muted-note">Credential details</span>
+                  <><Award aria-hidden="true" /><small>Preview unavailable</small></>
                 )}
               </div>
-            </div>
-          </article>
-        ))}
-      </div>
+              <div className="cert-info">
+                <h3>{cert.title}</h3>
+                <p>{cert.issuer}</p>
+                <small>{cert.date}</small>
+                <div className="cert-card-action">
+                  {cert.file ? (
+                    <span className="cert-link-text">
+                      View certificate <ExternalLink size={14} />
+                    </span>
+                  ) : (
+                    <span className="muted-note">Credential details</span>
+                  )}
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
+
+      </PhoneDetails>
 
       {selectedCert && (
         <div
@@ -319,55 +351,26 @@ function Contact() {
   const [form, setForm] = useState({ name: '', email: '', message: '' })
   const [submittedData, setSubmittedData] = useState(null)
   const [sending, setSending] = useState(false)
-  const [copied, setCopied] = useState(false)
+  const [error, setError] = useState('')
 
   const update = e => setForm({ ...form, [e.target.name]: e.target.value })
 
   const submit = async e => {
     e.preventDefault()
-    if (!form.name.trim() || !form.email.trim() || !form.message.trim()) return
-
+    if (sending) return
     setSending(true)
-    const name = form.name.trim()
-    const email = form.email.trim()
-    const message = form.message.trim()
-
-    const subject = `Portfolio Inquiry from ${name}`
-    const body = `Hi Arjun,\n\n${message}\n\n---\nSender: ${name}\nEmail: ${email}`
-
-    // Attempt background persistence to backend if running, without failing frontend UX
+    setError('')
     try {
-      await api.post('/contact', form).catch(() => null)
-    } catch {
-      // Backend optional for frontend-only mode
+      const { data } = await api.post('/contact', form)
+      if (data?.delivery !== 'accepted') throw new Error('Unconfirmed submission')
+      setSubmittedData({ ...form, subject: `Portfolio inquiry from ${form.name.trim()}` })
+      setForm({ name: '', email: '', message: '' })
+    } catch (err) {
+      setError(err.response?.data?.message || 'Email submission could not be confirmed. Please try again or email Arjun directly.')
+    } finally {
+      setSending(false)
     }
-
-    // Launch mail client via mailto
-    const mailtoUrl = `mailto:${profile.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`
-    window.location.href = mailtoUrl
-
-    setSubmittedData({
-      name,
-      email,
-      message,
-      subject,
-      body,
-    })
-    setForm({ name: '', email: '', message: '' })
-    setSending(false)
   }
-
-  const handleCopy = () => {
-    if (!submittedData) return
-    const textToCopy = `To: ${profile.email}\nSubject: ${submittedData.subject}\n\n${submittedData.body}`
-    navigator.clipboard.writeText(textToCopy)
-    setCopied(true)
-    setTimeout(() => setCopied(false), 2000)
-  }
-
-  const gmailComposeUrl = submittedData
-    ? `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(profile.email)}&su=${encodeURIComponent(submittedData.subject)}&body=${encodeURIComponent(submittedData.body)}`
-    : ''
 
   return (
     <section id="contact" className="section-wrap section-block contact-section">
@@ -383,9 +386,9 @@ function Contact() {
       {submittedData ? (
         <div className="contact-success-card">
           <div className="success-header">
-            <span className="success-badge"><Check size={16} /> Message Draft Prepared!</span>
+            <span className="success-badge"><Check size={16} /> Message submitted</span>
             <h3>Thank you, {submittedData.name}!</h3>
-            <p>Your default email application was triggered to send your message to <strong>{profile.email}</strong>.</p>
+            <p>Your message was accepted for delivery to <strong>{profile.email}</strong>.</p>
           </div>
 
           <div className="submitted-preview">
@@ -395,21 +398,6 @@ function Contact() {
           </div>
 
           <div className="success-actions">
-            <a
-              className="button button-light"
-              href={gmailComposeUrl}
-              target="_blank"
-              rel="noreferrer"
-            >
-              <ExternalLink size={16} /> Open in Gmail
-            </a>
-            <button
-              type="button"
-              className="button button-outline"
-              onClick={handleCopy}
-            >
-              {copied ? <><Check size={16} /> Copied!</> : <><Copy size={16} /> Copy Details</>}
-            </button>
             <button
               type="button"
               className="button button-outline"
@@ -422,15 +410,13 @@ function Contact() {
         </div>
       ) : (
         <form className="contact-form" onSubmit={submit}>
-          <input name="name" value={form.name} onChange={update} placeholder="Your Name" required />
-          <input name="email" type="email" value={form.email} onChange={update} placeholder="Your Email" required />
-          <textarea name="message" value={form.message} onChange={update} placeholder="Your Message" rows="5" required />
+          <input name="name" maxLength={100} value={form.name} onChange={update} placeholder="Your Name" required />
+          <input name="email" maxLength={150} type="email" value={form.email} onChange={update} placeholder="Your Email" required />
+          <textarea name="message" maxLength={3000} value={form.message} onChange={update} placeholder="Your Message" rows="5" required />
           <button className="button button-light" disabled={sending}>
-            {sending ? 'Preparing…' : 'Send Message'} <Send size={16} />
+            {sending ? 'Sending…' : 'Send Message'} <Send size={16} />
           </button>
-          <small className="form-hint">
-            Direct client-side sending via your email app or Gmail web compose.
-          </small>
+          {error && <p className="form-status" role="alert">{error} <a href={`mailto:${profile.email}`}>{profile.email}</a></p>}
         </form>
       )}
     </section>
@@ -533,6 +519,8 @@ export default function App() {
         <span>Designed with simplicity.</span>
         <a href="#home">Back to top ↑</a>
       </footer>
+      <RobotMascot />
+      <CursorTrail />
     </>
   )
 }

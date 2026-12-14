@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { Menu, X } from 'lucide-react'
 
 const links = [
@@ -14,30 +14,46 @@ export default function Navbar() {
   const [open, setOpen] = useState(false)
   const [activeId, setActiveId] = useState('home')
 
+  const pendingSection = useRef(null)
+
   useEffect(() => {
-    const sectionIds = ['home', 'about', 'qualifications', 'projects', 'certificates', 'contact']
+    const sections = links.map(([, href]) => document.querySelector(href))
+    let offset = 0
 
-    const handleScroll = () => {
-      const scrollPosition = window.scrollY + 140
+    function updateActive() {
+      const atBottom = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 1
+      const current = atBottom ? sections.at(-1) : sections.findLast(section =>
+        section.getBoundingClientRect().top <= offset + 1
+      ) ?? sections[0]
 
-      // If at or near the bottom of the page, activate Contact
-      if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 50) {
-        setActiveId('contact')
-        return
-      }
-
-      for (let i = sectionIds.length - 1; i >= 0; i--) {
-        const section = document.getElementById(sectionIds[i])
-        if (section && section.offsetTop <= scrollPosition) {
-          setActiveId(sectionIds[i])
-          break
-        }
-      }
+      if (pendingSection.current && pendingSection.current !== current.id) return
+      pendingSection.current = null
+      setActiveId(current.id)
     }
 
-    window.addEventListener('scroll', handleScroll, { passive: true })
-    handleScroll()
-    return () => window.removeEventListener('scroll', handleScroll)
+    function refreshOffset() {
+      offset = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop)
+      updateActive()
+    }
+
+    function releaseSelection() {
+      pendingSection.current = null
+      updateActive()
+    }
+
+    refreshOffset()
+    window.addEventListener('scroll', updateActive, { passive: true })
+    window.addEventListener('scrollend', releaseSelection)
+    window.addEventListener('resize', refreshOffset)
+    window.addEventListener('wheel', releaseSelection, { passive: true })
+    window.addEventListener('touchstart', releaseSelection, { passive: true })
+    return () => {
+      window.removeEventListener('scroll', updateActive)
+      window.removeEventListener('scrollend', releaseSelection)
+      window.removeEventListener('resize', refreshOffset)
+      window.removeEventListener('wheel', releaseSelection)
+      window.removeEventListener('touchstart', releaseSelection)
+    }
   }, [])
 
   useEffect(() => {
@@ -55,6 +71,10 @@ export default function Navbar() {
     const id = href.replace('#', '')
     const target = document.getElementById(id)
     if (target) {
+      const offset = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop)
+      const maxScroll = document.documentElement.scrollHeight - window.innerHeight
+      const destination = Math.max(0, Math.min(maxScroll, window.scrollY + target.getBoundingClientRect().top - offset))
+      pendingSection.current = Math.abs(destination - window.scrollY) > 1 ? id : null
       target.scrollIntoView({ behavior: 'smooth' })
       setActiveId(id)
       window.history.pushState(null, '', href)
@@ -82,6 +102,7 @@ export default function Navbar() {
             return (
               <a
                 key={href}
+                aria-current={isActive ? 'location' : undefined}
                 className={isActive ? 'active' : ''}
                 href={href}
                 onClick={(e) => handleNavClick(e, href)}
