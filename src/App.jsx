@@ -174,21 +174,30 @@ function Qualifications() {
 }
 
 function Projects() {
-  const icons = [BriefcaseBusiness, Code2, UserRound]
+  const icons = {
+    'AI-Powered Vehicle Diagnostic System': BriefcaseBusiness,
+    'Hybrid Human–Artificial Intelligence': UserRound,
+  }
   return (
     <section id="projects" className="section-wrap section-block">
       <SectionTitle eyebrow="WHAT I’VE BEEN BUILDING">Featured Projects</SectionTitle>
       <div className="projects-grid">
-        {projects.map((project, i) => {
-          const Icon = icons[i] || Code2
+        {projects.map(project => {
+          const Icon = icons[project.title] || Code2
           return <article className="project-card" key={project.title}>
-            <Icon className="project-icon" />
+            {project.thumbnail
+              ? <img className="project-thumbnail" src={project.thumbnail} alt="" loading="lazy" />
+              : <Icon className="project-icon" />}
             <h3>{project.title}</h3>
             <span className="project-subtitle">{project.subtitle}</span>
             <PhoneDetails label="Project details">
               <p>{project.description}</p>
               <div className="tag-list">{project.tags.map(tag => <span key={tag}>#{tag.replaceAll(' ', '')}</span>)}</div>
             </PhoneDetails>
+            {project.github && <div className="project-links">
+              <a href={project.github} target="_blank" rel="noreferrer" aria-label={`${project.title} on GitHub`}><Github size={16} /> GitHub</a>
+              {project.demo && <a href={project.demo} target="_blank" rel="noreferrer" aria-label={`${project.title} live demo`}>Live demo <ExternalLink size={15} /></a>}
+            </div>}
           </article>
         })}
       </div>

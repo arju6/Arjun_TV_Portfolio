@@ -30,6 +30,35 @@ export const experience = [
 ]
 
 export const projects = [
+  {
+    title: 'Cookpedia', subtitle: 'Recipe collection',
+    description: 'Browse recipes, view cooking instructions, and save favourites for later.',
+    tags: ['Angular', 'TypeScript'],
+    thumbnail: '/projects/cookpedia.jpg',
+  },
+  {
+    title: 'Nearfix', subtitle: 'Local service booking',
+    description: 'Find nearby service providers, request a repair, and track the job from booking to completion.',
+    tags: ['React', 'Express', 'MongoDB'],
+    thumbnail: '/projects/nearfix.jpg',
+    github: 'https://github.com/arju6/Near-Fix',
+  },
+  {
+    title: 'Bookstore', subtitle: 'Online book marketplace',
+    description: 'Browse book listings and search the catalog by title.',
+    tags: ['React', 'Node.js', 'MongoDB'],
+    thumbnail: '/projects/bookstore.jpg',
+    github: 'https://github.com/arju6/BookStore_frontend',
+    demo: 'https://book-store-frontend-zm89.vercel.app',
+  },
+  {
+    title: 'Medical Store', subtitle: 'Online pharmacy',
+    description: 'Search for medicines, upload prescriptions, and track pharmacy orders.',
+    tags: ['React', 'Express', 'MongoDB'],
+    thumbnail: '/projects/medical-store.jpg',
+    github: 'https://github.com/arju6/medical_store',
+    demo: 'https://med-theta-two.vercel.app',
+  },
   { title: 'AI-Powered Vehicle Diagnostic System', subtitle: 'Using Engine Exhaust Sound', description: 'A non-invasive vehicle diagnostic concept that analyzes engine exhaust sound using machine learning and audio signal processing.', tags: ['Python', 'Flutter', 'MySQL', 'Machine Learning', 'Audio Processing'] },
   { title: 'College Canteen Menu Management System', subtitle: 'Python and MySQL', description: 'A canteen management application designed to streamline menu control and order processing with dedicated Admin and User modules.', tags: ['Python', 'MySQL', 'CRUD'] },
   { title: 'Hybrid Human–Artificial Intelligence', subtitle: 'Academic Seminar', description: 'A seminar exploring how human cognition and AI integration can enhance decision-making, automation and intelligent systems.', tags: ['Seminar', 'Research', 'AI'] },
