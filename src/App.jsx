@@ -1,6 +1,6 @@
-import { useState, useEffect, useId } from 'react'
+import { useState, useEffect, useId, useRef } from 'react'
 import {
-  ArrowDownToLine, ArrowRight, Github, Linkedin, Mail, MapPin, Phone,
+  ArrowDownToLine, ArrowLeft, ArrowRight, Github, Linkedin, Mail, MapPin, Phone,
   Code2, BriefcaseBusiness, GraduationCap, UserRound, ExternalLink, Send,
   Database, Monitor, Layers, Brain, Wrench, Sparkles, Award, X, Eye,
   Check, RotateCcw
@@ -173,6 +173,47 @@ function Qualifications() {
   )
 }
 
+function CardSlider({ label, children }) {
+  const track = useRef(null)
+  const id = useId()
+  const [edges, setEdges] = useState({ start: true, end: false })
+
+  useEffect(() => {
+    const row = track.current
+    const update = () => setEdges({
+      start: row.scrollLeft <= 1,
+      end: row.scrollLeft + row.clientWidth >= row.scrollWidth - 1,
+    })
+    const observer = new ResizeObserver(update)
+    observer.observe(row)
+    row.addEventListener('scroll', update, { passive: true })
+    update()
+    return () => {
+      observer.disconnect()
+      row.removeEventListener('scroll', update)
+    }
+  }, [])
+
+  function slide(direction) {
+    const row = track.current
+    const width = row.firstElementChild.getBoundingClientRect().width
+    const gap = parseFloat(getComputedStyle(row).columnGap)
+    row.scrollBy({ left: direction * (width + gap) })
+  }
+
+  return (
+    <>
+      <div ref={track} id={id} className="card-track" tabIndex={0} role="region" aria-label={label}>
+        {children}
+      </div>
+      <div className="slider-controls">
+        <button type="button" aria-controls={id} aria-label={`Previous ${label}`} disabled={edges.start} onClick={() => slide(-1)}><ArrowLeft size={18} /></button>
+        <button type="button" aria-controls={id} aria-label={`Next ${label}`} disabled={edges.end} onClick={() => slide(1)}><ArrowRight size={18} /></button>
+      </div>
+    </>
+  )
+}
+
 function Projects() {
   const icons = {
     'AI-Powered Vehicle Diagnostic System': BriefcaseBusiness,
@@ -181,7 +222,7 @@ function Projects() {
   return (
     <section id="projects" className="section-wrap section-block">
       <SectionTitle eyebrow="WHAT I’VE BEEN BUILDING">Featured Projects</SectionTitle>
-      <div className="projects-grid">
+      <CardSlider label="projects">
         {projects.map(project => {
           const Icon = icons[project.title] || Code2
           return <article className="project-card" key={project.title}>
@@ -200,7 +241,7 @@ function Projects() {
             </div>}
           </article>
         })}
-      </div>
+      </CardSlider>
     </section>
   )
 }
@@ -237,8 +278,7 @@ function Certificates() {
         <SectionTitle eyebrow="LEARNING & MILESTONES">Certificates</SectionTitle>
         <span className="muted-note">{certificates.length} credentials</span>
       </div>
-      <PhoneDetails label="Browse certificates">
-        <div className="cert-grid">
+      <CardSlider label="certificates">
           {certificates.map((cert) => (
             <article
               className="cert-card"
@@ -277,9 +317,7 @@ function Certificates() {
               </div>
             </article>
           ))}
-        </div>
-
-      </PhoneDetails>
+      </CardSlider>
 
       {selectedCert && (
         <div
