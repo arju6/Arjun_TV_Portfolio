@@ -1,125 +1,78 @@
-import { useState, useEffect, useRef } from 'react'
-import { Menu, X } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { ArrowUpRight, Menu, X } from 'lucide-react'
 
-const links = [
-  ['Home', '#home'],
-  ['About', '#about'],
-  ['Qualifications', '#qualifications'],
-  ['Projects', '#projects'],
-  ['Certificates', '#certificates'],
-  ['Contact', '#contact'],
-]
+const links = ['Home', 'About', 'Skills', 'Projects', 'Contact']
 
 export default function Navbar() {
   const [open, setOpen] = useState(false)
-  const [activeId, setActiveId] = useState('home')
-
-  const pendingSection = useRef(null)
+  const [active, setActive] = useState('home')
+  const toggle = useRef(null)
+  const header = useRef(null)
 
   useEffect(() => {
-    const sections = links.map(([, href]) => document.querySelector(href))
-    let offset = 0
-
+    const sections = links.map(label => document.getElementById(label.toLowerCase()))
     function updateActive() {
-      const atBottom = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 1
-      const current = atBottom ? sections.at(-1) : sections.findLast(section =>
-        section.getBoundingClientRect().top <= offset + 1
-      ) ?? sections[0]
-
-      if (pendingSection.current && pendingSection.current !== current.id) return
-      pendingSection.current = null
-      setActiveId(current.id)
+      const bottom = scrollY + innerHeight >= document.documentElement.scrollHeight - 1
+      const current = sections.findLast(section => section.getBoundingClientRect().top <= Math.max(120, innerHeight * 0.26))
+      setActive(bottom ? 'contact' : current?.id ?? 'home')
     }
 
-    function refreshOffset() {
-      offset = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop)
-      updateActive()
-    }
-
-    function releaseSelection() {
-      pendingSection.current = null
-      updateActive()
-    }
-
-    refreshOffset()
+    updateActive()
+    const observer = new ResizeObserver(updateActive)
+    sections.forEach(section => observer.observe(section))
     window.addEventListener('scroll', updateActive, { passive: true })
-    window.addEventListener('scrollend', releaseSelection)
-    window.addEventListener('resize', refreshOffset)
-    window.addEventListener('wheel', releaseSelection, { passive: true })
-    window.addEventListener('touchstart', releaseSelection, { passive: true })
+    window.addEventListener('resize', updateActive)
     return () => {
+      observer.disconnect()
       window.removeEventListener('scroll', updateActive)
-      window.removeEventListener('scrollend', releaseSelection)
-      window.removeEventListener('resize', refreshOffset)
-      window.removeEventListener('wheel', releaseSelection)
-      window.removeEventListener('touchstart', releaseSelection)
+      window.removeEventListener('resize', updateActive)
     }
   }, [])
 
   useEffect(() => {
     if (!open) return
-    const handleKeyDown = (e) => {
-      if (e.key === 'Escape') setOpen(false)
+    function closeOutside(event) {
+      if (!header.current.contains(event.target)) setOpen(false)
     }
-    window.addEventListener('keydown', handleKeyDown)
-    return () => window.removeEventListener('keydown', handleKeyDown)
+    function escape(event) {
+      if (event.key === 'Escape') {
+        setOpen(false)
+        toggle.current.focus()
+      }
+    }
+    document.addEventListener('pointerdown', closeOutside)
+    document.addEventListener('focusin', closeOutside)
+    document.addEventListener('keydown', escape)
+    return () => {
+      document.removeEventListener('pointerdown', closeOutside)
+      document.removeEventListener('focusin', closeOutside)
+      document.removeEventListener('keydown', escape)
+    }
   }, [open])
 
-  const handleNavClick = (e, href) => {
-    e.preventDefault()
-    setOpen(false)
-    const id = href.replace('#', '')
-    const target = document.getElementById(id)
-    if (target) {
-      const offset = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop)
-      const maxScroll = document.documentElement.scrollHeight - window.innerHeight
-      const destination = Math.max(0, Math.min(maxScroll, window.scrollY + target.getBoundingClientRect().top - offset))
-      pendingSection.current = Math.abs(destination - window.scrollY) > 1 ? id : null
-      target.scrollIntoView({ behavior: 'smooth' })
-      setActiveId(id)
-      window.history.pushState(null, '', href)
-    }
-  }
-
   return (
-    <>
-      <header className="site-nav">
-        <a className="brand" href="#home" onClick={(e) => handleNavClick(e, '#home')}>
-          ARJUN T V
-        </a>
-        <button
-          className="mobile-menu"
-          onClick={() => setOpen(!open)}
-          aria-label={open ? 'Close navigation menu' : 'Open navigation menu'}
-          aria-expanded={open}
-        >
-          {open ? <X size={22} /> : <Menu size={22} />}
-        </button>
-        <nav className={open ? 'nav-links nav-open' : 'nav-links'}>
-          {links.map(([label, href]) => {
-            const id = href.replace('#', '')
-            const isActive = activeId === id
-            return (
-              <a
-                key={href}
-                aria-current={isActive ? 'location' : undefined}
-                className={isActive ? 'active' : ''}
-                href={href}
-                onClick={(e) => handleNavClick(e, href)}
-              >
-                {label}
-              </a>
-            )
-          })}
-        </nav>
-      </header>
-      {open && (
-        <div
-          className="nav-backdrop"
-          onClick={() => setOpen(false)}
-          aria-hidden="true"
-        />
-      )}
-    </>
+    <header className="site-nav" ref={header}>
+      <a className="brand" href="#home" aria-label="Arjun T V home" onClick={() => setOpen(false)}>
+        <img src={import.meta.env.BASE_URL + 'at.svg'} width="50" height="31" alt="" />
+      </a>
+      <button ref={toggle} className="menu-toggle" aria-controls="navigation" aria-expanded={open}
+        aria-label={open ? 'Close menu' : 'Open menu'} onClick={() => setOpen(!open)}>
+        {open ? <X /> : <Menu />}
+      </button>
+      <nav data-lenis-prevent="" id="navigation" aria-label="Primary" data-open={open}>
+        {links.map(label => {
+          const id = label.toLowerCase()
+          return (
+            <a key={id} href={'#' + id} onClick={() => setOpen(false)}
+              aria-current={active === id ? 'location' : undefined}>
+              {label}
+            </a>
+          )
+        })}
+      </nav>
+      <a className="button dark talk" href="#contact" onClick={() => setOpen(false)}>
+        Let’s Talk <ArrowUpRight size={17} />
+      </a>
+    </header>
   )
 }
